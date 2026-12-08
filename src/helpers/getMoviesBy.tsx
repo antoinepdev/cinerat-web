@@ -24,5 +24,29 @@ export function getLatestCatalogVersion() {
 
 export function getLatestUpdateMovies() {
   const latestVersion = getLatestCatalogVersion();
-  return getMoviesBy().filter((movie) => movie.catalog_version === latestVersion);
+  return getMoviesByVersion(latestVersion);
+}
+
+export interface CatalogVersion {
+  version: number;
+  count: number;
+}
+
+/** Versiones publicadas (con al menos una película), de la más reciente a la más antigua. */
+export function getCatalogVersions(): CatalogVersion[] {
+  const counts = new Map<number, number>();
+
+  for (const movie of movies) {
+    const version = movie.catalog_version ?? 0;
+    counts.set(version, (counts.get(version) ?? 0) + 1);
+  }
+
+  return [...counts.entries()]
+    .map(([version, count]) => ({ version, count }))
+    .sort((a, b) => b.version - a.version);
+}
+
+/** Películas añadidas en una actualización concreta. */
+export function getMoviesByVersion(version: number) {
+  return getMoviesBy().filter((movie) => (movie.catalog_version ?? 0) === version);
 }
