@@ -1,0 +1,81 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import { getCatalogVersions } from '../../helpers/getMoviesBy.tsx';
+
+const base = import.meta.env.BASE_URL || '/cinerat-web';
+const versions = getCatalogVersions();
+const latestVersion = versions[0]?.version ?? 0;
+const totalMovies = versions.reduce((total, item) => total + item.count, 0);
+---
+
+<Layout title="Actualizaciones - Cineman">
+  <Navbar />
+  <main class="bg-grid min-h-screen pt-24 pb-16 px-4">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <div class="inline-block bg-orange-500/20 text-orange-400 text-sm font-bold px-4 py-1 rounded-full mb-4">
+          {versions.length} VERSIONES PUBLICADAS
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white">
+          Todas las <span class="gradient-text">actualizaciones</span>
+        </h1>
+        <p class="text-gray-400 text-lg mt-2">
+          Consulta qué películas llegaron en cada versión del Pack · {totalMovies} películas en total
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {versions.map(({ version, count }) => (
+          <a
+            href={`${base}/actualizaciones/${version}/1`}
+            class="update-card p-6 flex flex-col gap-3 hover:border-orange-500/40 transition group"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-2xl font-extrabold text-white group-hover:text-orange-400 transition">
+                {version === 0 ? 'Pack base' : `v${version}`}
+              </span>
+              {version === latestVersion && (
+                <span class="bg-orange-500/20 text-orange-400 text-xs font-bold px-3 py-1 rounded-full">
+                  Última
+                </span>
+              )}
+              {version === 0 && (
+                <span class="bg-white/10 text-gray-300 text-xs font-bold px-3 py-1 rounded-full">
+                  Base
+                </span>
+              )}
+            </div>
+            <p class="text-gray-400 text-sm">
+              {count} {count === 1 ? 'película' : 'películas'} {version === 0 ? 'en el pack inicial' : 'añadidas en esta actualización'}
+            </p>
+            <span class="text-orange-400 text-sm font-semibold mt-auto">Ver películas →</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="text-center mt-12">
+        <a href={`${base}/peliculas/1`} class="btn-primary inline-block">
+          Explorar el catálogo completo
+        </a>
+      </div>
+    </div>
+  </main>
+  <footer class="bg-black/90 text-gray-500 text-center py-6 text-sm border-t border-white/5">
+    © 2026 Cineman · Hecho con ❤️ para los cinéfilos
+  </footer>
+</Layout>
+
+<style>
+  .bg-grid {
+    background-color: #0a0a0a;
+    background-image: radial-gradient(circle at 20px 20px, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+</style>

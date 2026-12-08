@@ -1,0 +1,89 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Navbar from '../../../components/Navbar.astro';
+import MoviesContainer from '../../../components/MoviesContainer';
+import Pagination from '../../../components/Pagination.astro';
+import { getCatalogVersions, getMoviesByVersion } from '../../../helpers/getMoviesBy.tsx';
+
+const base = import.meta.env.BASE_URL || '/cinerat-web';
+export async function getStaticPaths({ paginate }) {
+  const versions = getCatalogVersions();
+  return versions.flatMap(({ version }) =>
+    paginate(getMoviesByVersion(version), {
+      params: { version: String(version) },
+      props: { version },
+      pageSize: 20,
+    })
+  );
+}
+
+const { page, version } = Astro.props;
+const versions = getCatalogVersions();
+const isBase = version === 0;
+const totalMovies = versions.find((item) => item.version === version)?.count ?? page.total;
+const latestVersion = versions[0]?.version ?? 0;
+---
+
+<Layout title={`${isBase ? 'Pack base' : `Actualización v${version}`} - Cineman`}>
+  <Navbar />
+  <main class="bg-grid min-h-screen pt-24 pb-16 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-8">
+        <div class="inline-block bg-orange-500/20 text-orange-400 text-sm font-bold px-4 py-1 rounded-full mb-4">
+          {isBase ? 'PACK BASE' : `ACTUALIZACIÓN v${version}`}
+          {version === latestVersion && ' · ÚLTIMA'}
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white">
+          {isBase ? 'Películas del' : 'Películas de la'} <span class="gradient-text">{isBase ? 'Pack base' : `v${version}`}</span>
+        </h1>
+        <p class="text-gray-400 text-lg mt-2">
+          {totalMovies} películas {isBase ? 'en el pack inicial' : 'nuevas'} · Página {page.currentPage} de {page.lastPage}
+        </p>
+      </div>
+
+      <nav class="flex flex-wrap justify-center gap-2 mb-10" aria-label="Seleccionar actualización">
+        <a
+          href={`${base}/actualizaciones`}
+          class="pagination-btn"
+        >
+          Todas
+        </a>
+        {versions.map(({ version: option }) => (
+          <a
+            href={`${base}/actualizaciones/${option}/1`}
+            class={`pagination-btn ${option === version ? 'active' : ''}`}
+            aria-current={option === version ? 'page' : undefined}
+          >
+            {option === 0 ? 'Base' : `v${option}`}
+          </a>
+        ))}
+      </nav>
+
+      <MoviesContainer moviesToRender={page.data} />
+      <Pagination
+        prevPage={page.url.prev}
+        nextPage={page.url.next}
+        totalPages={page.lastPage}
+        page={page.currentPage}
+        path={`/actualizaciones/${version}`}
+      />
+    </div>
+  </main>
+  <footer class="bg-black/90 text-gray-500 text-center py-6 text-sm border-t border-white/5">
+    © 2026 Cineman · Hecho con ❤️ para los cinéfilos
+  </footer>
+</Layout>
+
+<style>
+  .bg-grid {
+    background-color: #0a0a0a;
+    background-image: radial-gradient(circle at 20px 20px, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+</style>
